@@ -1,0 +1,25 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}FashionBay — garments, shoes and leather goods{% endblock %}</title>
+<meta name="description" content="FashionBay (fashionbay.biz): garments, shoes and leather goods with real product photos. Cash on delivery or pay online with SSLCommerz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'shop/style.css' %}">
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="logo" href="{% url 'shop:home' %}">Fashion<b>Bay</b></a>
+  <a class="btn" href="{% url 'shop:cart' %}">Cart <span class="pill">{{ cart_count }}</span></a>
+</div></header>
+{% if messages %}<div class="msgs">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}
+<footer class="band"><div class="wrap">
+  <div><b>FashionBay</b>fashionbay.biz · Garments, shoes and leather goods</div>
+  <div><b>Contact</b>{% if store.shop_phone %}Phone: {{ store.shop_phone }}<br>{% endif %}{% if store.shop_email %}{{ store.shop_email }}<br>{% endif %}{{ store.shop_address }}</div>
+  <div><b>Payment</b>Cash on delivery · Cards, bKash, Nagad and internet banking via SSLCommerz</div>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends "shop/base.html" %}{% load humanize %}
+{% block title %}Your cart — FashionBay{% endblock %}
+{% block content %}
+<section class="band"><div class="wrap" style="max-width:760px">
+  <h1>Your cart</h1>
+  {% for l in lines %}
+  <div class="line">
+    <div class="ph">{% with img=l.product.cover %}{% if img %}<img src="{{ img.image.url }}" alt="">{% endif %}{% endwith %}</div>
+    <div><a class="nm" href="{{ l.product.get_absolute_url }}">{{ l.product.name }}</a>
+      <div class="note">{% if l.size %}Size {{ l.size }} · {% endif %}৳{{ l.product.price|floatformat:0|intcomma }} each</div>
+      <form method="post" class="qtyf" style="margin-top:6px">{% csrf_token %}<input type="hidden" name="key" value="{{ l.key }}">
+        <input type="number" name="qty" value="{{ l.qty }}" min="0" max="{{ l.product.stock }}" aria-label="Quantity"><button class="btn" style="min-height:40px">Update</button></form>
+    </div>
+    <div class="price">৳{{ l.total|floatformat:0|intcomma }}</div>
+  </div>
+  {% empty %}
+  <div class="empty">Your cart is empty. <a href="{% url 'shop:home' %}">Keep shopping</a></div>
+  {% endfor %}
+  {% if lines %}
+  <div class="sum t"><span>Subtotal</span><span>৳{{ subtotal|floatformat:0|intcomma }}</span></div>
+  <p class="note">Delivery is added at checkout. Set quantity to 0 to remove an item.</p>
+  <a class="btn pri wide" href="{% url 'shop:checkout' %}">Checkout</a>
+  {% endif %}
+</div></section>
+{% endblock %}

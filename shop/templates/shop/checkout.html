@@ -1,0 +1,32 @@
+{% extends "shop/base.html" %}{% load humanize %}
+{% block title %}Checkout — FashionBay{% endblock %}
+{% block content %}
+<section class="band"><div class="wrap co">
+  <form method="post" class="f" id="cof">{% csrf_token %}
+    <h1>Checkout</h1>
+    {{ form.non_field_errors }}
+    {{ form.as_p }}
+    <button class="btn pri wide" id="placeBtn">Place order</button>
+    <p class="note" id="payNote"></p>
+  </form>
+  <aside class="panel">
+    <h3>Order summary</h3>
+    {% for l in lines %}<div class="sum"><span>{{ l.product.name }}{% if l.size %} ({{ l.size }}){% endif %} × {{ l.qty }}</span><span class="price">৳{{ l.total|floatformat:0|intcomma }}</span></div>{% endfor %}
+    <div class="sum" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span>Subtotal</span><span>৳{{ subtotal|floatformat:0|intcomma }}</span></div>
+    <div class="sum"><span>Delivery</span><span id="dl">৳{{ fees.inside|floatformat:0|intcomma }}</span></div>
+    <div class="sum t"><span>Total</span><span id="tot">৳{{ subtotal|add:fees.inside|floatformat:0|intcomma }}</span></div>
+  </aside>
+</div></section>
+{{ fees.inside|floatformat:2|json_script:"feeIn" }}{{ fees.outside|floatformat:2|json_script:"feeOut" }}{{ subtotal|floatformat:2|json_script:"sub" }}
+<script>
+{
+  const f=document.getElementById("cof"),get=id=>parseFloat(JSON.parse(document.getElementById(id).textContent).replace(/,/g,""));
+  const fin=get("feeIn"),fout=get("feeOut"),sub=get("sub"),tk=n=>"৳"+Math.round(n).toLocaleString("en-IN");
+  const upd=()=>{const fee=f.zone.value==="outside"?fout:fin;document.getElementById("dl").textContent=tk(fee);document.getElementById("tot").textContent=tk(sub+fee);
+    const online=(f.querySelector("[name=payment_method]:checked")||{}).value==="sslcommerz";
+    document.getElementById("placeBtn").textContent=online?"Pay "+tk(sub+fee)+" with SSLCommerz":"Place order (cash on delivery)";
+    document.getElementById("payNote").textContent=online?"You'll go to SSLCommerz's secure page to pay by card, bKash, Nagad or internet banking.":"Pay the rider when your parcel arrives."};
+  f.addEventListener("change",upd);upd();
+}
+</script>
+{% endblock %}

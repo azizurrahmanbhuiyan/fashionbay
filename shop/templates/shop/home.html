@@ -1,0 +1,44 @@
+{% extends "shop/base.html" %}{% load humanize %}
+{% block content %}
+<section class="hero band"><div class="wrap">
+  <div>
+    <h1>Garments, shoes and leather, picked for Bangladesh</h1>
+    <p>Real photos of real stock. Pay online securely with SSLCommerz or cash on delivery, delivered anywhere in the country.</p>
+    <div class="cta"><a class="btn pri" href="#products">Shop now</a><a class="btn" href="?cat=leather#products">Leather goods</a></div>
+  </div>
+  <div class="scene">{% include "shop/scene.svg" %}</div>
+</div></section>
+
+<section class="band" style="padding-block:20px;border-bottom:1px solid var(--line)"><div class="wrap perks">
+  <div><b>Secure online payment</b>Cards, bKash, Nagad and banks via SSLCommerz</div>
+  <div><b>Cash on delivery</b>Pay the rider when your parcel arrives</div>
+  <div><b>Real photos</b>Every picture is the actual item</div>
+</div></section>
+
+<section class="band" id="products"><div class="wrap">
+  <h2>New in store</h2>
+  <form class="tools" method="get" action="#products">
+    <a class="chip {% if not cat %}on{% endif %}" href="?q={{ q|urlencode }}&sort={{ sort }}#products">All</a>
+    {% for val, label in categories %}<a class="chip {% if cat == val %}on{% endif %}" href="?cat={{ val }}&q={{ q|urlencode }}&sort={{ sort }}#products">{{ label }}</a>{% endfor %}
+    <input type="hidden" name="cat" value="{{ cat }}">
+    <input class="search" type="search" name="q" value="{{ q }}" placeholder="Search products" aria-label="Search products">
+    <select class="search" style="flex:0 1 190px" name="sort" aria-label="Sort" onchange="this.form.submit()">
+      <option value="new" {% if sort == "new" %}selected{% endif %}>Newest first</option>
+      <option value="lo" {% if sort == "lo" %}selected{% endif %}>Price: low to high</option>
+      <option value="hi" {% if sort == "hi" %}selected{% endif %}>Price: high to low</option>
+    </select>
+  </form>
+  <div class="grid">
+    {% for p in products %}
+    <a class="card" href="{{ p.get_absolute_url }}">
+      <div class="ph">{% with img=p.cover %}{% if img %}<img src="{{ img.image.url }}" alt="{{ p.name }}" loading="lazy">{% else %}No photo yet{% endif %}{% endwith %}
+        {% if p.stock <= 0 %}<span class="tag out">Sold out</span>{% elif p.discount_percent %}<span class="tag">−{{ p.discount_percent }}%</span>{% endif %}</div>
+      <span class="cat">{{ p.get_category_display }}</span><span class="nm">{{ p.name }}</span>
+      <span class="price">৳{{ p.price|floatformat:0|intcomma }}{% if p.discount_percent %}<s>৳{{ p.old_price|floatformat:0|intcomma }}</s>{% endif %}</span>
+    </a>
+    {% empty %}
+    <div class="empty" style="grid-column:1/-1">{% if q or cat %}No products match your search.{% else %}New stock is coming soon.{% endif %}</div>
+    {% endfor %}
+  </div>
+</div></section>
+{% endblock %}

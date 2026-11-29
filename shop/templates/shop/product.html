@@ -1,0 +1,26 @@
+{% extends "shop/base.html" %}{% load humanize %}
+{% block title %}{{ product.name }} — FashionBay{% endblock %}
+{% block content %}
+<section class="band"><div class="wrap pd">
+  <div>
+    <div class="gal">
+      {% for img in product.images.all %}<div class="ph" id="ph{{ forloop.counter }}"><img src="{{ img.image.url }}" alt="{{ product.name }}, photo {{ forloop.counter }}"></div>
+      {% empty %}<div class="ph">No photo yet</div>{% endfor %}
+    </div>
+    {% if product.images.all|length > 1 %}<div class="thumbs">{% for img in product.images.all %}<a href="#ph{{ forloop.counter }}" aria-label="Photo {{ forloop.counter }}"><img src="{{ img.image.url }}" alt=""></a>{% endfor %}</div>{% endif %}
+  </div>
+  <div>
+    <a class="cat" href="{% url 'shop:home' %}?cat={{ product.category }}#products">{{ product.get_category_display }}</a>
+    <h1 style="font-size:clamp(30px,4vw,44px);margin-top:6px">{{ product.name }}</h1>
+    <div class="price" style="font-size:24px">৳{{ product.price|floatformat:0|intcomma }}{% if product.discount_percent %}<s>৳{{ product.old_price|floatformat:0|intcomma }}</s>{% endif %}</div>
+    <p class="note">{% if product.stock > 0 %}In stock: {{ product.stock }} pcs{% else %}Sold out{% endif %}</p>
+    <form method="post" action="{% url 'shop:cart_add' product.pk %}">{% csrf_token %}
+      {% if product.size_list %}<b style="font-size:14px">Size</b>
+      <fieldset class="sizes">{% for s in product.size_list %}<input type="radio" name="size" id="s{{ forloop.counter }}" value="{{ s }}" {% if forloop.first %}checked{% endif %}><label for="s{{ forloop.counter }}">{{ s }}</label>{% endfor %}</fieldset>{% endif %}
+      <div class="qtyf"><label for="qty" class="note">Qty</label><input id="qty" type="number" name="qty" value="1" min="1" max="{{ product.stock }}">
+      <button class="btn pri" {% if product.stock <= 0 %}disabled{% endif %}>Add to cart</button></div>
+    </form>
+    <p style="white-space:pre-line;margin-top:20px">{{ product.description }}</p>
+  </div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "shop/base.html" %}{% load humanize %}
+{% block title %}Order {{ order.number }} — FashionBay{% endblock %}
+{% block content %}
+<section class="band"><div class="wrap" style="max-width:760px">
+  {% if order.is_paid %}<h1>Payment received. Thank you, {{ order.name }}!</h1>
+  {% elif order.payment_method == "cod" %}<h1>Order placed. Thank you, {{ order.name }}!</h1>
+  {% else %}<h1>Your order is waiting for payment</h1>{% endif %}
+  <p>Order <b>#{{ order.number }}</b> · <span class="badge {% if order.is_paid %}ok{% endif %}">{% if order.is_paid %}Paid online{% else %}{{ order.get_status_display }}{% endif %}</span></p>
+  <p>We will call <b>{{ order.phone }}</b> to confirm delivery to {{ order.address }}, {{ order.city }}.</p>
+  {% if can_retry %}<form method="get" action="{% url 'shop:pay' order.token %}"><button class="btn pri">Pay ৳{{ order.total|floatformat:0|intcomma }} with SSLCommerz</button></form>{% endif %}
+  <div class="panel" style="margin-top:20px">
+    {% for i in order.items.all %}<div class="sum"><span>{{ i.name }}{% if i.size %} ({{ i.size }}){% endif %} × {{ i.quantity }}</span><span class="price">৳{{ i.line_total|floatformat:0|intcomma }}</span></div>{% endfor %}
+    <div class="sum" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span>Delivery ({{ order.get_zone_display }})</span><span>৳{{ order.delivery_fee|floatformat:0|intcomma }}</span></div>
+    <div class="sum t"><span>Total</span><span>৳{{ order.total|floatformat:0|intcomma }}</span></div>
+    <p class="note">Payment: {{ order.get_payment_method_display }}{% if order.ssl_bank_tran_id %} · Bank ref {{ order.ssl_bank_tran_id }}{% endif %}</p>
+  </div>
+  <p class="note">Keep this page's link to check your order later.</p>
+  <a class="btn" href="{% url 'shop:home' %}">Continue shopping</a>
+</div></section>
+{% endblock %}
